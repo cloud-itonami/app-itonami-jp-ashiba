@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-jp-ashiba
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.ashibascaffoldingmatching.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-jp-ashiba")
+  (:iri-base "https://itonami.cloud/ns/ashiba-scaffolding-matching#")
+
+  (class :ashiba-scaffolding-matching/ScaffoldingSite
+    (:extends [:kotoba/Resource])
+    (:implements [:ashiba-scaffolding-matching/DomainGovernedArtifact])
+    (:primary-key :ashiba-scaffolding-matching/entityId)
+    (:required [:ashiba-scaffolding-matching/entityId :ashiba-scaffolding-matching/siteName :ashiba-scaffolding-matching/prefectureCode :ashiba-scaffolding-matching/detectedBySatellite :ashiba-scaffolding-matching/detectionTimestamp :ashiba-scaffolding-matching/estimatedAreaSquareMeters])
+    (:invariant "A ScaffoldingSite must have detectedBySatellite=true before any downstream actor processes it.")
+    (:meaning "upstream-signal"))
+
+  (class :ashiba-scaffolding-matching/SiteOwner
+    (:extends [:kotoba/Resource])
+    (:implements [:ashiba-scaffolding-matching/DomainGovernedArtifact])
+    (:primary-key :ashiba-scaffolding-matching/entityId)
+    (:required [:ashiba-scaffolding-matching/entityId :ashiba-scaffolding-matching/ownerName :ashiba-scaffolding-matching/corporateNumber :ashiba-scaffolding-matching/resolvedByRegistry :ashiba-scaffolding-matching/contactEmail :ashiba-scaffolding-matching/lastResolvedTimestamp])
+    (:invariant "No OutreachMessage may be generated for a SiteOwner where resolvedByRegistry=false.")
+    (:meaning "validation-boundary"))
+
+  (class :ashiba-scaffolding-matching/SafetyAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:ashiba-scaffolding-matching/DomainGovernedArtifact])
+    (:primary-key :ashiba-scaffolding-matching/entityId)
+    (:required [:ashiba-scaffolding-matching/entityId :ashiba-scaffolding-matching/riskScore :ashiba-scaffolding-matching/riskLevel :ashiba-scaffolding-matching/predictedByModel :ashiba-scaffolding-matching/assessmentTimestamp :ashiba-scaffolding-matching/requiresHumanReview])
+    (:invariant "If SafetyAssessment.riskScore > 0.7, requiresHumanReview must be true before outreach proceeds.")
+    (:meaning "decision-boundary"))
+
+  (class :ashiba-scaffolding-matching/OutreachMessage
+    (:extends [:kotoba/Resource])
+    (:implements [:ashiba-scaffolding-matching/DomainGovernedArtifact])
+    (:primary-key :ashiba-scaffolding-matching/entityId)
+    (:required [:ashiba-scaffolding-matching/entityId :ashiba-scaffolding-matching/subjectLine :ashiba-scaffolding-matching/bodyPreview :ashiba-scaffolding-matching/sentViaResend :ashiba-scaffolding-matching/generatedTimestamp :ashiba-scaffolding-matching/deliveryStatus])
+    (:invariant "Exactly one BmcVersion with isCurrent=true must exist at any point in time.")
+    (:meaning "governance-invariant"))
+
+  (class :ashiba-scaffolding-matching/BmcVersion
+    (:extends [:kotoba/Resource])
+    (:implements [:ashiba-scaffolding-matching/DomainGovernedArtifact])
+    (:primary-key :ashiba-scaffolding-matching/entityId)
+    (:required [:ashiba-scaffolding-matching/entityId :ashiba-scaffolding-matching/versionNumber :ashiba-scaffolding-matching/coverageScore :ashiba-scaffolding-matching/isCurrent :ashiba-scaffolding-matching/createdTimestamp :ashiba-scaffolding-matching/filePath])
+    (:invariant "All four actorNames (satellite_detector, owner_resolver, outbound_emailer, safety_predictor) must have exactly one ActorTaskRegistration eac")
+    (:meaning "runtime-contract"))
+
+  (class :ashiba-scaffolding-matching/ActorTaskRegistration
+    (:extends [:kotoba/Resource])
+    (:implements [:ashiba-scaffolding-matching/DomainGovernedArtifact])
+    (:primary-key :ashiba-scaffolding-matching/entityId)
+    (:required [:ashiba-scaffolding-matching/entityId :ashiba-scaffolding-matching/actorName :ashiba-scaffolding-matching/taskType :ashiba-scaffolding-matching/isRegistered :ashiba-scaffolding-matching/registrationTimestamp :ashiba-scaffolding-matching/workerId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A data record describing a Zeebe worker task contract for one of the four actors."))
+
+  (relation :ashiba-scaffolding-matching/siteHasOwner
+    (:from :ashiba-scaffolding-matching/ScaffoldingSite)
+    (:to :ashiba-scaffolding-matching/SiteOwner)
+    (:foreign-key :ashiba-scaffolding-matching/entityId))
+
+  (relation :ashiba-scaffolding-matching/siteHasSafetyAssessment
+    (:from :ashiba-scaffolding-matching/ScaffoldingSite)
+    (:to :ashiba-scaffolding-matching/SafetyAssessment)
+    (:foreign-key :ashiba-scaffolding-matching/entityId))
+
+  (relation :ashiba-scaffolding-matching/ownerReceivesOutreach
+    (:from :ashiba-scaffolding-matching/SiteOwner)
+    (:to :ashiba-scaffolding-matching/OutreachMessage)
+    (:foreign-key :ashiba-scaffolding-matching/entityId))
+
+  (relation :ashiba-scaffolding-matching/bmcVersionCoversActor
+    (:from :ashiba-scaffolding-matching/BmcVersion)
+    (:to :ashiba-scaffolding-matching/ActorTaskRegistration)
+    (:foreign-key :ashiba-scaffolding-matching/entityId))
+
+  (relation :ashiba-scaffolding-matching/safetyAssessmentInformsOutreach
+    (:from :ashiba-scaffolding-matching/SafetyAssessment)
+    (:to :ashiba-scaffolding-matching/OutreachMessage)
+    (:foreign-key :ashiba-scaffolding-matching/entityId))
+
+  (action :ashiba-scaffolding-matching/register-satellite-detection
+    (:target :ashiba-scaffolding-matching/ScaffoldingSite)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new satellite-detected scaffolding need as a site entry."))
+
+  (action :ashiba-scaffolding-matching/resolve-site-owner
+    (:target :ashiba-scaffolding-matching/SiteOwner)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Trigger owner resolution via legal registry lookup for a given site."))
+
+  (action :ashiba-scaffolding-matching/generate-safety-prediction
+    (:target :ashiba-scaffolding-matching/SafetyAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run the safety predictor model to produce a risk assessment for a site."))
+
+  (action :ashiba-scaffolding-matching/dispatch-outreach-message
+    (:target :ashiba-scaffolding-matching/OutreachMessage)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Generate and queue an outbound email to a site owner based on detection and safety data."))
+
+  (action :ashiba-scaffolding-matching/promote-bmc-version
+    (:target :ashiba-scaffolding-matching/BmcVersion)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a new Lean BMC version as current and deprecate the previous one."))
+
+  (action :ashiba-scaffolding-matching/register-actor-task
+    (:target :ashiba-scaffolding-matching/ActorTaskRegistration)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a Zeebe worker task contract for one of the four decision actors."))
+
+)
