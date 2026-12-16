@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerActorTask {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    actorName: {
-      displayName: 'ActorName';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -47,17 +47,35 @@ export namespace registerActorTask {
       nullable: false;
       type: 'string';
     };
-    isRegistered: {
-      displayName: 'IsRegistered';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'string';
     };
     registrationTimestamp: {
       displayName: 'RegistrationTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    runtimeWired: {
+      displayName: 'RuntimeWired';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    taskDefinitionId: {
+      displayName: 'TaskDefinitionId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     taskType: {
       displayName: 'TaskType';
@@ -77,19 +95,19 @@ export namespace registerActorTask {
       nullable: false;
       type: 'string';
     };
-    workerId: {
-      displayName: 'WorkerId';
+    workerRegistered: {
+      displayName: 'WorkerRegistered';
       multiplicity: false;
-      nullable: true;
-      type: 'string';
+      nullable: false;
+      type: 'boolean';
     };
   };
 
   /**
-   * Record a Zeebe worker task contract for one of the four decision actors.
+   * Registers a new actor task definition in the Zeebe task registry for worker assignment.
    */
   export interface Params {
-    readonly actorName: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,9 +119,15 @@ export namespace registerActorTask {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isRegistered: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly registrationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly runtimeWired?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly taskDefinitionId: ActionParam.PrimitiveType<'string'>;
 
     readonly taskType: ActionParam.PrimitiveType<'string'>;
 
@@ -111,13 +135,13 @@ export namespace registerActorTask {
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly workerId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly workerRegistered: ActionParam.PrimitiveType<'boolean'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a Zeebe worker task contract for one of the four decision actors.
+     * Registers a new actor task definition in the Zeebe task registry for worker assignment.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerActorTask.Params,
@@ -132,32 +156,35 @@ export namespace registerActorTask {
 }
 
 /**
- * Record a Zeebe worker task contract for one of the four decision actors.
+ * Registers a new actor task definition in the Zeebe task registry for worker assignment.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} actorName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isRegistered
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} [registrationTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [runtimeWired]
+ * @param {ActionParam.PrimitiveType<"string">} taskDefinitionId
  * @param {ActionParam.PrimitiveType<"string">} taskType
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} [workerId]
+ * @param {ActionParam.PrimitiveType<"boolean">} workerRegistered
  */
 export interface registerActorTask extends ActionDefinition<registerActorTask.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerActorTask';
-    description: 'Record a Zeebe worker task contract for one of the four decision actors.';
+    description: 'Registers a new actor task definition in the Zeebe task registry for worker assignment.';
     displayName: 'Register Actor Task';
     modifiedEntities: {
-      ActorTaskRegistration: {
+      ActorTask: {
         created: true;
         modified: false;
       };

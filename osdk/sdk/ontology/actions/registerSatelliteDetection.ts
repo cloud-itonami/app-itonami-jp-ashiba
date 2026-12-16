@@ -11,23 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerSatelliteDetection {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    buildingPermitStatus: {
+      displayName: 'BuildingPermitStatus';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    detectedBySatellite: {
-      displayName: 'DetectedBySatellite';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    detectionTimestamp: {
-      displayName: 'DetectionTimestamp';
+    detectionConfidence: {
+      displayName: 'DetectionConfidence';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,12 +47,6 @@ export namespace registerSatelliteDetection {
       nullable: false;
       type: 'string';
     };
-    estimatedAreaSquareMeters: {
-      displayName: 'EstimatedAreaSquareMeters';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -59,11 +59,35 @@ export namespace registerSatelliteDetection {
       nullable: false;
       type: 'string';
     };
+    lastDetectionTimestamp: {
+      displayName: 'LastDetectionTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     prefectureCode: {
       displayName: 'PrefectureCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    satelliteDetected: {
+      displayName: 'SatelliteDetected';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
     };
     siteName: {
       displayName: 'SiteName';
@@ -86,26 +110,34 @@ export namespace registerSatelliteDetection {
   };
 
   /**
-   * Record a new satellite-detected scaffolding need as a site entry.
+   * Records a satellite detection result for a construction site, updating detection confidence and timestamp.
    */
   export interface Params {
+    readonly buildingPermitStatus?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly detectedBySatellite: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly detectionTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly detectionConfidence?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly estimatedAreaSquareMeters?: ActionParam.PrimitiveType<'double'> | null;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly lastDetectionTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly prefectureCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly satelliteDetected: ActionParam.PrimitiveType<'boolean'>;
 
     readonly siteName: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +149,7 @@ export namespace registerSatelliteDetection {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a new satellite-detected scaffolding need as a site entry.
+     * Records a satellite detection result for a construction site, updating detection confidence and timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerSatelliteDetection.Params,
@@ -132,21 +164,25 @@ export namespace registerSatelliteDetection {
 }
 
 /**
- * Record a new satellite-detected scaffolding need as a site entry.
+ * Records a satellite detection result for a construction site, updating detection confidence and timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [buildingPermitStatus]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"boolean">} detectedBySatellite
- * @param {ActionParam.PrimitiveType<"timestamp">} [detectionTimestamp]
+ * @param {ActionParam.PrimitiveType<"double">} [detectionConfidence]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"double">} [estimatedAreaSquareMeters]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastDetectionTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} prefectureCode
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} satelliteDetected
  * @param {ActionParam.PrimitiveType<"string">} siteName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +190,7 @@ export namespace registerSatelliteDetection {
 export interface registerSatelliteDetection extends ActionDefinition<registerSatelliteDetection.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerSatelliteDetection';
-    description: 'Record a new satellite-detected scaffolding need as a site entry.';
+    description: 'Records a satellite detection result for a construction site, updating detection confidence and timestamp.';
     displayName: 'Register Satellite Detection';
     modifiedEntities: {
       ScaffoldingSite: {

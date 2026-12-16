@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { BmcVersion } from './BmcVersion.js';
+import type { ScaffoldingSite } from './ScaffoldingSite.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +16,36 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ActorTaskRegistration {
+export namespace ActorTask {
   export type PropertyKeys =
-    | 'actorName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRegistered'
+    | 'ontologyVerificationState'
     | 'registrationTimestamp'
+    | 'repositoryAnchorId'
+    | 'runtimeWired'
+    | 'taskDefinitionId'
     | 'taskType'
     | 'updatedAt'
     | 'validationDigest'
-    | 'workerId';
+    | 'workerRegistered';
 
   export interface Links {
-    readonly bmcVersion: $SingleLinkAccessor<BmcVersion>;
+    readonly governingBmcVersion: $SingleLinkAccessor<BmcVersion>;
+    readonly monitoredSites: ScaffoldingSite.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActorName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly actorName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,15 +79,33 @@ export namespace ActorTaskRegistration {
     /**
      *   property status: active
      *
-     *   display name: 'IsRegistered'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isRegistered: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RegistrationTimestamp'
      */
     readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RuntimeWired'
+     */
+    readonly runtimeWired: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TaskDefinitionId'
+     */
+    readonly taskDefinitionId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,41 +127,41 @@ export namespace ActorTaskRegistration {
     /**
      *   property status: active
      *
-     *   display name: 'WorkerId'
+     *   display name: 'WorkerRegistered'
      */
-    readonly workerId: $PropType['string'] | undefined;
+    readonly workerRegistered: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ActorTaskRegistration, ActorTaskRegistration.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<ActorTask, ActorTask.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ActorTaskRegistration.Props = keyof ActorTaskRegistration.Props,
-  > = $Osdk.Instance<ActorTaskRegistration, OPTIONS, K>;
+    K extends keyof ActorTask.Props = keyof ActorTask.Props,
+  > = $Osdk.Instance<ActorTask, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ActorTaskRegistration.Props = keyof ActorTaskRegistration.Props,
+    K extends keyof ActorTask.Props = keyof ActorTask.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ActorTaskRegistration extends $ObjectTypeDefinition {
+export interface ActorTask extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ActorTaskRegistration';
+  apiName: 'ActorTask';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ActorTaskRegistration.ObjectSet;
-    props: ActorTaskRegistration.Props;
-    linksType: ActorTaskRegistration.Links;
-    strictProps: ActorTaskRegistration.StrictProps;
+    objectSet: ActorTask.ObjectSet;
+    props: ActorTask.Props;
+    linksType: ActorTask.Links;
+    strictProps: ActorTask.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'ActorTaskRegistration';
-    description: 'A data record describing a Zeebe worker task contract for one of the four actors.';
-    displayName: 'Actor Task Registration';
+    apiName: 'ActorTask';
+    description: 'A registered Zeebe worker task definition for one of the four decision actors (satellite detector, owner resolver, outbound emailer, safety predictor).';
+    displayName: 'Actor Task';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +169,14 @@ export interface ActorTaskRegistration extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      bmcVersion: $ObjectMetadata.Link<BmcVersion, false>;
+      governingBmcVersion: $ObjectMetadata.Link<BmcVersion, false>;
+      monitoredSites: $ObjectMetadata.Link<ScaffoldingSite, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +185,9 @@ export interface ActorTaskRegistration extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActorName'
+       *   display name: 'CanonicalTargetId'
        */
-      actorName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,15 +221,33 @@ export interface ActorTaskRegistration extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRegistered'
+       *   display name: 'OntologyVerificationState'
        */
-      isRegistered: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RegistrationTimestamp'
        */
       registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RuntimeWired'
+       */
+      runtimeWired: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TaskDefinitionId'
+       */
+      taskDefinitionId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,11 +269,11 @@ export interface ActorTaskRegistration extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WorkerId'
+       *   display name: 'WorkerRegistered'
        */
-      workerId: $PropertyDef<'string', 'nullable', 'single'>;
+      workerRegistered: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
-    rid: 'ri.ActorTaskRegistration';
+    rid: 'ri.ActorTask';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -239,13 +281,13 @@ export interface ActorTaskRegistration extends $ObjectTypeDefinition {
   };
 }
 
-export const ActorTaskRegistration = {
+export const ActorTask = {
   type: 'object',
-  apiName: 'ActorTaskRegistration',
+  apiName: 'ActorTask',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ActorTaskRegistration',
+    rid: 'ri.ActorTask',
   },
-} satisfies ActorTaskRegistration & { internalDoNotUseMetadata: { rid: string } } as ActorTaskRegistration;
+} satisfies ActorTask & { internalDoNotUseMetadata: { rid: string } } as ActorTask;

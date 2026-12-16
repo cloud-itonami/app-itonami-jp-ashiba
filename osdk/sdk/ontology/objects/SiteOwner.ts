@@ -18,6 +18,7 @@ import type {
 
 export namespace SiteOwner {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'contactEmail'
     | 'corporateNumber'
     | 'createdAt'
@@ -25,18 +26,26 @@ export namespace SiteOwner {
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastResolvedTimestamp'
+    | 'ontologyVerificationState'
     | 'ownerName'
-    | 'resolvedByRegistry'
+    | 'repositoryAnchorId'
+    | 'resolutionSource'
+    | 'resolvedTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly outreachMessages: OutreachMessage.ObjectSet;
-    readonly siteRecords: $SingleLinkAccessor<ScaffoldingSite>;
+    readonly outreachRecords: OutreachMessage.ObjectSet;
+    readonly ownedSites: $SingleLinkAccessor<ScaffoldingSite>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,9 +91,9 @@ export namespace SiteOwner {
     /**
      *   property status: active
      *
-     *   display name: 'LastResolvedTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastResolvedTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +103,21 @@ export namespace SiteOwner {
     /**
      *   property status: active
      *
-     *   display name: 'ResolvedByRegistry'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly resolvedByRegistry: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResolutionSource'
+     */
+    readonly resolutionSource: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResolvedTimestamp'
+     */
+    readonly resolvedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface SiteOwner extends $ObjectTypeDefinition {
     strictProps: SiteOwner.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SiteOwner';
-    description: 'The legal entity or individual responsible for the construction project at a site.';
+    description: 'The legal owner or general contractor of a construction site, resolved via owner_resolver actor.';
     displayName: 'Site Owner';
     icon: {
       type: 'blueprint';
@@ -148,19 +169,25 @@ export interface SiteOwner extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      outreachMessages: $ObjectMetadata.Link<OutreachMessage, true>;
-      siteRecords: $ObjectMetadata.Link<ScaffoldingSite, false>;
+      outreachRecords: $ObjectMetadata.Link<OutreachMessage, true>;
+      ownedSites: $ObjectMetadata.Link<ScaffoldingSite, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,9 +233,9 @@ export interface SiteOwner extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastResolvedTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      lastResolvedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +245,21 @@ export interface SiteOwner extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ResolvedByRegistry'
+       *   display name: 'RepositoryAnchorId'
        */
-      resolvedByRegistry: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResolutionSource'
+       */
+      resolutionSource: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResolvedTimestamp'
+       */
+      resolvedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

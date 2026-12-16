@@ -2,7 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SiteOwner } from './SiteOwner.js';
-import type { SafetyAssessment } from './SafetyAssessment.js';
+import type { SafetyPrediction } from './SafetyPrediction.js';
+import type { ActorTask } from './ActorTask.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +21,44 @@ import type {
 
 export namespace ScaffoldingSite {
   export type PropertyKeys =
+    | 'buildingPermitStatus'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'detectedBySatellite'
-    | 'detectionTimestamp'
+    | 'detectionConfidence'
     | 'egressPermitted'
     | 'entityId'
-    | 'estimatedAreaSquareMeters'
     | 'executionMode'
     | 'governanceStatus'
+    | 'lastDetectionTimestamp'
+    | 'ontologyVerificationState'
     | 'prefectureCode'
+    | 'repositoryAnchorId'
+    | 'satelliteDetected'
     | 'siteName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly monitoringTask: $SingleLinkAccessor<ActorTask>;
     readonly ownerRecords: SiteOwner.ObjectSet;
-    readonly safetyAssessments: SafetyAssessment.ObjectSet;
+    readonly predictionRecords: SafetyPrediction.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'BuildingPermitStatus'
+     */
+    readonly buildingPermitStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,15 +68,9 @@ export namespace ScaffoldingSite {
     /**
      *   property status: active
      *
-     *   display name: 'DetectedBySatellite'
+     *   display name: 'DetectionConfidence'
      */
-    readonly detectedBySatellite: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DetectionTimestamp'
-     */
-    readonly detectionTimestamp: $PropType['timestamp'] | undefined;
+    readonly detectionConfidence: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -70,12 +86,6 @@ export namespace ScaffoldingSite {
     /**
      *   property status: active
      *
-     *   display name: 'EstimatedAreaSquareMeters'
-     */
-    readonly estimatedAreaSquareMeters: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -88,9 +98,33 @@ export namespace ScaffoldingSite {
     /**
      *   property status: active
      *
+     *   display name: 'LastDetectionTimestamp'
+     */
+    readonly lastDetectionTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PrefectureCode'
      */
     readonly prefectureCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SatelliteDetected'
+     */
+    readonly satelliteDetected: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +173,7 @@ export interface ScaffoldingSite extends $ObjectTypeDefinition {
     strictProps: ScaffoldingSite.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ScaffoldingSite';
-    description: 'A construction site requiring temporary scaffolding, detected via satellite imagery.';
+    description: 'A construction site requiring temporary scaffolding, tracked via satellite detection and owner resolution.';
     displayName: 'Scaffolding Site';
     icon: {
       type: 'blueprint';
@@ -148,19 +182,34 @@ export interface ScaffoldingSite extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      monitoringTask: $ObjectMetadata.Link<ActorTask, false>;
       ownerRecords: $ObjectMetadata.Link<SiteOwner, true>;
-      safetyAssessments: $ObjectMetadata.Link<SafetyAssessment, true>;
+      predictionRecords: $ObjectMetadata.Link<SafetyPrediction, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'BuildingPermitStatus'
+       */
+      buildingPermitStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,15 +219,9 @@ export interface ScaffoldingSite extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DetectedBySatellite'
+       *   display name: 'DetectionConfidence'
        */
-      detectedBySatellite: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DetectionTimestamp'
-       */
-      detectionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      detectionConfidence: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,12 +237,6 @@ export interface ScaffoldingSite extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EstimatedAreaSquareMeters'
-       */
-      estimatedAreaSquareMeters: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -212,9 +249,33 @@ export interface ScaffoldingSite extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'LastDetectionTimestamp'
+       */
+      lastDetectionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PrefectureCode'
        */
       prefectureCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SatelliteDetected'
+       */
+      satelliteDetected: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -2,7 +2,7 @@
   "actionTypes": {
     "dispatch-outreach-message": {
       "apiName": "dispatch-outreach-message",
-      "description": "Generate and queue an outbound email to a site owner based on detection and safety data.",
+      "description": "Creates and dispatches an outreach email to a site owner via the outbound_emailer actor.",
       "displayName": "Dispatch Outreach Message",
       "operations": [
         {
@@ -11,13 +11,13 @@
         }
       ],
       "parameters": {
-        "bodyPreview": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BodyPreview",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -29,13 +29,22 @@
           "required": true,
           "typeClasses": []
         },
-        "deliveryStatus": {
+        "dispatchTimestamp": {
           "dataType": {
-            "type": "string"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "DeliveryStatus",
+          "displayName": "DispatchTimestamp",
           "required": false,
+          "typeClasses": []
+        },
+        "dispatched": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Dispatched",
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -83,15 +92,6 @@
             }
           }
         },
-        "generatedTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "GeneratedTimestamp",
-          "required": false,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -127,22 +127,49 @@
             }
           }
         },
-        "sentViaResend": {
+        "llmGenerated": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "SentViaResend",
-          "required": true,
+          "displayName": "LlmGenerated",
+          "required": false,
           "typeClasses": []
         },
-        "subjectLine": {
+        "messageBody": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SubjectLine",
+          "displayName": "MessageBody",
           "required": true,
+          "typeClasses": []
+        },
+        "messageSubject": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "MessageSubject",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,21 +196,21 @@
     },
     "generate-safety-prediction": {
       "apiName": "generate-safety-prediction",
-      "description": "Run the safety predictor model to produce a risk assessment for a site.",
+      "description": "Invokes the safety_predictor actor to produce a risk assessment for a given site.",
       "displayName": "Generate Safety Prediction",
       "operations": [
         {
-          "objectTypeApiName": "SafetyAssessment",
+          "objectTypeApiName": "SafetyPrediction",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "assessmentTimestamp": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AssessmentTimestamp",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -276,21 +303,48 @@
             }
           }
         },
-        "predictedByModel": {
+        "modelVersion": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "PredictedByModel",
+          "displayName": "ModelVersion",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "predictionTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PredictionTimestamp",
           "required": true,
           "typeClasses": []
         },
-        "requiresHumanReview": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requiresImmediateAction": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "RequiresHumanReview",
+          "displayName": "RequiresImmediateAction",
           "required": false,
           "typeClasses": []
         },
@@ -336,7 +390,7 @@
     },
     "promote-bmc-version": {
       "apiName": "promote-bmc-version",
-      "description": "Mark a new Lean BMC version as current and deprecate the previous one.",
+      "description": "Promotes a Lean BMC version to active status after validation digest check passes.",
       "displayName": "Promote BMC Version",
       "operations": [
         {
@@ -345,6 +399,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "coverageScore": {
           "dataType": {
             "type": "double"
@@ -361,15 +424,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "createdTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedTimestamp",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -417,15 +471,6 @@
             }
           }
         },
-        "filePath": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "FilePath",
-          "required": false,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -461,13 +506,31 @@
             }
           }
         },
-        "isCurrent": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsCurrent",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "promotedTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PromotedTimestamp",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -503,22 +566,22 @@
     },
     "register-actor-task": {
       "apiName": "register-actor-task",
-      "description": "Record a Zeebe worker task contract for one of the four decision actors.",
+      "description": "Registers a new actor task definition in the Zeebe task registry for worker assignment.",
       "displayName": "Register Actor Task",
       "operations": [
         {
-          "objectTypeApiName": "ActorTaskRegistration",
+          "objectTypeApiName": "ActorTask",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "actorName": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ActorName",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -610,13 +673,13 @@
             }
           }
         },
-        "isRegistered": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsRegistered",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "registrationTimestamp": {
@@ -626,6 +689,33 @@
           "description": "",
           "displayName": "RegistrationTimestamp",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "runtimeWired": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "RuntimeWired",
+          "required": false,
+          "typeClasses": []
+        },
+        "taskDefinitionId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TaskDefinitionId",
+          "required": true,
           "typeClasses": []
         },
         "taskType": {
@@ -655,13 +745,13 @@
           "required": true,
           "typeClasses": []
         },
-        "workerId": {
+        "workerRegistered": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "WorkerId",
-          "required": false,
+          "displayName": "WorkerRegistered",
+          "required": true,
           "typeClasses": []
         }
       },
@@ -670,7 +760,7 @@
     },
     "register-satellite-detection": {
       "apiName": "register-satellite-detection",
-      "description": "Record a new satellite-detected scaffolding need as a site entry.",
+      "description": "Records a satellite detection result for a construction site, updating detection confidence and timestamp.",
       "displayName": "Register Satellite Detection",
       "operations": [
         {
@@ -679,6 +769,24 @@
         }
       ],
       "parameters": {
+        "buildingPermitStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "BuildingPermitStatus",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -688,21 +796,12 @@
           "required": true,
           "typeClasses": []
         },
-        "detectedBySatellite": {
+        "detectionConfidence": {
           "dataType": {
-            "type": "boolean"
+            "type": "double"
           },
           "description": "",
-          "displayName": "DetectedBySatellite",
-          "required": true,
-          "typeClasses": []
-        },
-        "detectionTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DetectionTimestamp",
+          "displayName": "DetectionConfidence",
           "required": false,
           "typeClasses": []
         },
@@ -722,15 +821,6 @@
           "description": "",
           "displayName": "EntityId",
           "required": true,
-          "typeClasses": []
-        },
-        "estimatedAreaSquareMeters": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "EstimatedAreaSquareMeters",
-          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -795,12 +885,48 @@
             }
           }
         },
+        "lastDetectionTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastDetectionTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "prefectureCode": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "PrefectureCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "satelliteDetected": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "SatelliteDetected",
           "required": true,
           "typeClasses": []
         },
@@ -837,7 +963,7 @@
     },
     "resolve-site-owner": {
       "apiName": "resolve-site-owner",
-      "description": "Trigger owner resolution via legal registry lookup for a given site.",
+      "description": "Triggers the owner_resolver actor logic to identify and link the legal owner of a construction site.",
       "displayName": "Resolve Site Owner",
       "operations": [
         {
@@ -846,13 +972,22 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "contactEmail": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "ContactEmail",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "corporateNumber": {
@@ -953,12 +1088,12 @@
             }
           }
         },
-        "lastResolvedTimestamp": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastResolvedTimestamp",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -971,13 +1106,31 @@
           "required": true,
           "typeClasses": []
         },
-        "resolvedByRegistry": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ResolvedByRegistry",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resolutionSource": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ResolutionSource",
+          "required": false,
+          "typeClasses": []
+        },
+        "resolvedTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ResolvedTimestamp",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -1005,117 +1158,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-jp-ashiba under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
-    "ActorTaskRegistration": {
+    "ActorTask": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1124,21 +1269,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "bmcVersion",
+          "apiName": "governingBmcVersion",
           "cardinality": "ONE",
-          "displayName": "bmcVersion",
+          "displayName": "governingBmcVersion",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.BmcVersion.bmc-version-covers-actor.ActorTaskRegistration",
+          "linkTypeRid": "ri.BmcVersion.bmc-version-has-actor-task.ActorTask",
           "objectTypeApiName": "BmcVersion",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "monitoredSites",
+          "cardinality": "MANY",
+          "displayName": "monitoredSites",
+          "linkTypeRid": "ri.ActorTask.actor-task-monitors-site.ScaffoldingSite",
+          "objectTypeApiName": "ScaffoldingSite",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "ActorTaskRegistration",
+        "apiName": "ActorTask",
         "datasources": [],
-        "description": "A data record describing a Zeebe worker task contract for one of the four actors.",
-        "displayName": "Actor Task Registration",
+        "description": "A registered Zeebe worker task definition for one of the four decision actors (satellite detector, owner resolver, outbound emailer, safety predictor).",
+        "displayName": "Actor Task",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1147,12 +1300,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "actorName": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActorName",
-            "rid": "ri.ActorTaskRegistration.actorName",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ActorTask.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1164,7 +1317,7 @@
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
-            "rid": "ri.ActorTaskRegistration.createdAt",
+            "rid": "ri.ActorTask.createdAt",
             "status": {
               "type": "active"
             },
@@ -1176,7 +1329,7 @@
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
-            "rid": "ri.ActorTaskRegistration.egressPermitted",
+            "rid": "ri.ActorTask.egressPermitted",
             "status": {
               "type": "active"
             },
@@ -1188,7 +1341,7 @@
               "type": "string"
             },
             "displayName": "EntityId",
-            "rid": "ri.ActorTaskRegistration.entityId",
+            "rid": "ri.ActorTask.entityId",
             "status": {
               "type": "active"
             },
@@ -1200,7 +1353,7 @@
               "type": "string"
             },
             "displayName": "ExecutionMode",
-            "rid": "ri.ActorTaskRegistration.executionMode",
+            "rid": "ri.ActorTask.executionMode",
             "status": {
               "type": "active"
             },
@@ -1212,19 +1365,19 @@
               "type": "string"
             },
             "displayName": "GovernanceStatus",
-            "rid": "ri.ActorTaskRegistration.governanceStatus",
+            "rid": "ri.ActorTask.governanceStatus",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isRegistered": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsRegistered",
-            "rid": "ri.ActorTaskRegistration.isRegistered",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ActorTask.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1236,7 +1389,43 @@
               "type": "timestamp"
             },
             "displayName": "RegistrationTimestamp",
-            "rid": "ri.ActorTaskRegistration.registrationTimestamp",
+            "rid": "ri.ActorTask.registrationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ActorTask.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "runtimeWired": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "RuntimeWired",
+            "rid": "ri.ActorTask.runtimeWired",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "taskDefinitionId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TaskDefinitionId",
+            "rid": "ri.ActorTask.taskDefinitionId",
             "status": {
               "type": "active"
             },
@@ -1248,7 +1437,7 @@
               "type": "string"
             },
             "displayName": "TaskType",
-            "rid": "ri.ActorTaskRegistration.taskType",
+            "rid": "ri.ActorTask.taskType",
             "status": {
               "type": "active"
             },
@@ -1260,7 +1449,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.ActorTaskRegistration.updatedAt",
+            "rid": "ri.ActorTask.updatedAt",
             "status": {
               "type": "active"
             },
@@ -1272,19 +1461,19 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.ActorTaskRegistration.validationDigest",
+            "rid": "ri.ActorTask.validationDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "workerId": {
+          "workerRegistered": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "WorkerId",
-            "rid": "ri.ActorTaskRegistration.workerId",
+            "displayName": "WorkerRegistered",
+            "rid": "ri.ActorTask.workerRegistered",
             "status": {
               "type": "active"
             },
@@ -1292,7 +1481,7 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.ActorTaskRegistration",
+        "rid": "ri.ActorTask",
         "status": "ACTIVE",
         "titleProperty": "entityId"
       },
@@ -1301,7 +1490,7 @@
     "BmcVersion": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1310,11 +1499,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "actorRegistrations",
+          "apiName": "actorTaskRecords",
           "cardinality": "MANY",
-          "displayName": "actorRegistrations",
-          "linkTypeRid": "ri.BmcVersion.bmc-version-covers-actor.ActorTaskRegistration",
-          "objectTypeApiName": "ActorTaskRegistration",
+          "displayName": "actorTaskRecords",
+          "linkTypeRid": "ri.BmcVersion.bmc-version-has-actor-task.ActorTask",
+          "objectTypeApiName": "ActorTask",
           "status": "ACTIVE"
         }
       ],
@@ -1322,8 +1511,8 @@
         "aliases": [],
         "apiName": "BmcVersion",
         "datasources": [],
-        "description": "A versioned Lean Business Model Canvas document used for scoring and governance.",
-        "displayName": "Lean BMC Version",
+        "description": "A versioned Lean Business Model Canvas document used for scoring and promotion decisions.",
+        "displayName": "BMC Version",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1332,6 +1521,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.BmcVersion.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "coverageScore": {
             "dataType": {
               "type": "double"
@@ -1350,18 +1551,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.BmcVersion.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "createdTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CreatedTimestamp",
-            "rid": "ri.BmcVersion.createdTimestamp",
             "status": {
               "type": "active"
             },
@@ -1404,18 +1593,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "filePath": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "FilePath",
-            "rid": "ri.BmcVersion.filePath",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1428,12 +1605,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isCurrent": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsCurrent",
-            "rid": "ri.BmcVersion.isCurrent",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.BmcVersion.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "promotedTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PromotedTimestamp",
+            "rid": "ri.BmcVersion.promotedTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.BmcVersion.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1486,7 +1687,7 @@
     "OutreachMessage": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1495,21 +1696,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "ownerRecord",
+          "apiName": "recipientOwner",
           "cardinality": "ONE",
-          "displayName": "ownerRecord",
+          "displayName": "recipientOwner",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.SiteOwner.owner-receives-outreach.OutreachMessage",
           "objectTypeApiName": "SiteOwner",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "safetyAssessment",
-          "cardinality": "ONE",
-          "displayName": "safetyAssessment",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SafetyAssessment.safety-assessment-informs-outreach.OutreachMessage",
-          "objectTypeApiName": "SafetyAssessment",
           "status": "ACTIVE"
         }
       ],
@@ -1517,7 +1709,7 @@
         "aliases": [],
         "apiName": "OutreachMessage",
         "datasources": [],
-        "description": "An outbound sales or notification email generated for a site owner.",
+        "description": "An outbound sales or notification message dispatched to a site owner via the outbound_emailer actor.",
         "displayName": "Outreach Message",
         "icon": {
           "color": "#2D72D2",
@@ -1527,12 +1719,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "bodyPreview": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BodyPreview",
-            "rid": "ri.OutreachMessage.bodyPreview",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OutreachMessage.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1551,12 +1743,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "deliveryStatus": {
+          "dispatchTimestamp": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DeliveryStatus",
-            "rid": "ri.OutreachMessage.deliveryStatus",
+            "displayName": "DispatchTimestamp",
+            "rid": "ri.OutreachMessage.dispatchTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "dispatched": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Dispatched",
+            "rid": "ri.OutreachMessage.dispatched",
             "status": {
               "type": "active"
             },
@@ -1599,18 +1803,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "generatedTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "GeneratedTimestamp",
-            "rid": "ri.OutreachMessage.generatedTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1623,24 +1815,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sentViaResend": {
+          "llmGenerated": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "SentViaResend",
-            "rid": "ri.OutreachMessage.sentViaResend",
+            "displayName": "LlmGenerated",
+            "rid": "ri.OutreachMessage.llmGenerated",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "subjectLine": {
+          "messageBody": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SubjectLine",
-            "rid": "ri.OutreachMessage.subjectLine",
+            "displayName": "MessageBody",
+            "rid": "ri.OutreachMessage.messageBody",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "messageSubject": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "MessageSubject",
+            "rid": "ri.OutreachMessage.messageSubject",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OutreachMessage.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OutreachMessage.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1678,10 +1906,10 @@
       },
       "sharedPropertyTypeMapping": {}
     },
-    "SafetyAssessment": {
+    "SafetyPrediction": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1690,29 +1918,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "siteRecord",
+          "apiName": "predictedSite",
           "cardinality": "ONE",
-          "displayName": "siteRecord",
+          "displayName": "predictedSite",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ScaffoldingSite.site-has-safety-assessment.SafetyAssessment",
+          "linkTypeRid": "ri.ScaffoldingSite.site-has-safety-prediction.SafetyPrediction",
           "objectTypeApiName": "ScaffoldingSite",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "informedOutreachMessages",
-          "cardinality": "MANY",
-          "displayName": "informedOutreachMessages",
-          "linkTypeRid": "ri.SafetyAssessment.safety-assessment-informs-outreach.OutreachMessage",
-          "objectTypeApiName": "OutreachMessage",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "SafetyAssessment",
+        "apiName": "SafetyPrediction",
         "datasources": [],
-        "description": "Predicted safety risk score and classification for a scaffolding installation plan.",
-        "displayName": "Safety Assessment",
+        "description": "A safety risk prediction generated by the safety_predictor actor for a specific site.",
+        "displayName": "Safety Prediction",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1721,12 +1941,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "assessmentTimestamp": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "AssessmentTimestamp",
-            "rid": "ri.SafetyAssessment.assessmentTimestamp",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SafetyPrediction.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1738,7 +1958,7 @@
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
-            "rid": "ri.SafetyAssessment.createdAt",
+            "rid": "ri.SafetyPrediction.createdAt",
             "status": {
               "type": "active"
             },
@@ -1750,7 +1970,7 @@
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
-            "rid": "ri.SafetyAssessment.egressPermitted",
+            "rid": "ri.SafetyPrediction.egressPermitted",
             "status": {
               "type": "active"
             },
@@ -1762,7 +1982,7 @@
               "type": "string"
             },
             "displayName": "EntityId",
-            "rid": "ri.SafetyAssessment.entityId",
+            "rid": "ri.SafetyPrediction.entityId",
             "status": {
               "type": "active"
             },
@@ -1774,7 +1994,7 @@
               "type": "string"
             },
             "displayName": "ExecutionMode",
-            "rid": "ri.SafetyAssessment.executionMode",
+            "rid": "ri.SafetyPrediction.executionMode",
             "status": {
               "type": "active"
             },
@@ -1786,31 +2006,67 @@
               "type": "string"
             },
             "displayName": "GovernanceStatus",
-            "rid": "ri.SafetyAssessment.governanceStatus",
+            "rid": "ri.SafetyPrediction.governanceStatus",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "predictedByModel": {
+          "modelVersion": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "PredictedByModel",
-            "rid": "ri.SafetyAssessment.predictedByModel",
+            "displayName": "ModelVersion",
+            "rid": "ri.SafetyPrediction.modelVersion",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requiresHumanReview": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SafetyPrediction.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "predictionTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PredictionTimestamp",
+            "rid": "ri.SafetyPrediction.predictionTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SafetyPrediction.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requiresImmediateAction": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "RequiresHumanReview",
-            "rid": "ri.SafetyAssessment.requiresHumanReview",
+            "displayName": "RequiresImmediateAction",
+            "rid": "ri.SafetyPrediction.requiresImmediateAction",
             "status": {
               "type": "active"
             },
@@ -1822,7 +2078,7 @@
               "type": "string"
             },
             "displayName": "RiskLevel",
-            "rid": "ri.SafetyAssessment.riskLevel",
+            "rid": "ri.SafetyPrediction.riskLevel",
             "status": {
               "type": "active"
             },
@@ -1834,7 +2090,7 @@
               "type": "double"
             },
             "displayName": "RiskScore",
-            "rid": "ri.SafetyAssessment.riskScore",
+            "rid": "ri.SafetyPrediction.riskScore",
             "status": {
               "type": "active"
             },
@@ -1846,7 +2102,7 @@
               "type": "timestamp"
             },
             "displayName": "UpdatedAt",
-            "rid": "ri.SafetyAssessment.updatedAt",
+            "rid": "ri.SafetyPrediction.updatedAt",
             "status": {
               "type": "active"
             },
@@ -1858,7 +2114,7 @@
               "type": "string"
             },
             "displayName": "ValidationDigest",
-            "rid": "ri.SafetyAssessment.validationDigest",
+            "rid": "ri.SafetyPrediction.validationDigest",
             "status": {
               "type": "active"
             },
@@ -1866,7 +2122,7 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.SafetyAssessment",
+        "rid": "ri.SafetyPrediction",
         "status": "ACTIVE",
         "titleProperty": "entityId"
       },
@@ -1875,7 +2131,7 @@
     "ScaffoldingSite": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1892,11 +2148,38 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "safetyAssessments",
+          "apiName": "predictionRecords",
           "cardinality": "MANY",
-          "displayName": "safetyAssessments",
-          "linkTypeRid": "ri.ScaffoldingSite.site-has-safety-assessment.SafetyAssessment",
-          "objectTypeApiName": "SafetyAssessment",
+          "displayName": "predictionRecords",
+          "linkTypeRid": "ri.ScaffoldingSite.site-has-safety-prediction.SafetyPrediction",
+          "objectTypeApiName": "SafetyPrediction",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "monitoringTask",
+          "cardinality": "ONE",
+          "displayName": "monitoringTask",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ActorTask.actor-task-monitors-site.ScaffoldingSite",
+          "objectTypeApiName": "ActorTask",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ashiba-scaffolding-matching-to-repository-anchor.ScaffoldingSite",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ashiba-scaffolding-matching-to-canonical-parent.ScaffoldingSite",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1904,7 +2187,7 @@
         "aliases": [],
         "apiName": "ScaffoldingSite",
         "datasources": [],
-        "description": "A construction site requiring temporary scaffolding, detected via satellite imagery.",
+        "description": "A construction site requiring temporary scaffolding, tracked via satellite detection and owner resolution.",
         "displayName": "Scaffolding Site",
         "icon": {
           "color": "#2D72D2",
@@ -1914,6 +2197,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "buildingPermitStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "BuildingPermitStatus",
+            "rid": "ri.ScaffoldingSite.buildingPermitStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ScaffoldingSite.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1926,24 +2233,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "detectedBySatellite": {
+          "detectionConfidence": {
             "dataType": {
-              "type": "boolean"
+              "type": "double"
             },
-            "displayName": "DetectedBySatellite",
-            "rid": "ri.ScaffoldingSite.detectedBySatellite",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "detectionTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "DetectionTimestamp",
-            "rid": "ri.ScaffoldingSite.detectionTimestamp",
+            "displayName": "DetectionConfidence",
+            "rid": "ri.ScaffoldingSite.detectionConfidence",
             "status": {
               "type": "active"
             },
@@ -1974,18 +2269,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "estimatedAreaSquareMeters": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "EstimatedAreaSquareMeters",
-            "rid": "ri.ScaffoldingSite.estimatedAreaSquareMeters",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -2010,12 +2293,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "lastDetectionTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastDetectionTimestamp",
+            "rid": "ri.ScaffoldingSite.lastDetectionTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ScaffoldingSite.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "prefectureCode": {
             "dataType": {
               "type": "string"
             },
             "displayName": "PrefectureCode",
             "rid": "ri.ScaffoldingSite.prefectureCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ScaffoldingSite.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "satelliteDetected": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "SatelliteDetected",
+            "rid": "ri.ScaffoldingSite.satelliteDetected",
             "status": {
               "type": "active"
             },
@@ -2068,7 +2399,7 @@
     "SiteOwner": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2077,18 +2408,18 @@
       },
       "linkTypes": [
         {
-          "apiName": "siteRecords",
+          "apiName": "ownedSites",
           "cardinality": "ONE",
-          "displayName": "siteRecords",
+          "displayName": "ownedSites",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.ScaffoldingSite.site-has-owner.SiteOwner",
           "objectTypeApiName": "ScaffoldingSite",
           "status": "ACTIVE"
         },
         {
-          "apiName": "outreachMessages",
+          "apiName": "outreachRecords",
           "cardinality": "MANY",
-          "displayName": "outreachMessages",
+          "displayName": "outreachRecords",
           "linkTypeRid": "ri.SiteOwner.owner-receives-outreach.OutreachMessage",
           "objectTypeApiName": "OutreachMessage",
           "status": "ACTIVE"
@@ -2098,7 +2429,7 @@
         "aliases": [],
         "apiName": "SiteOwner",
         "datasources": [],
-        "description": "The legal entity or individual responsible for the construction project at a site.",
+        "description": "The legal owner or general contractor of a construction site, resolved via owner_resolver actor.",
         "displayName": "Site Owner",
         "icon": {
           "color": "#2D72D2",
@@ -2108,6 +2439,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SiteOwner.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "contactEmail": {
             "dataType": {
               "type": "string"
@@ -2192,12 +2535,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastResolvedTimestamp": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastResolvedTimestamp",
-            "rid": "ri.SiteOwner.lastResolvedTimestamp",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SiteOwner.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -2216,12 +2559,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "resolvedByRegistry": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "ResolvedByRegistry",
-            "rid": "ri.SiteOwner.resolvedByRegistry",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SiteOwner.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resolutionSource": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ResolutionSource",
+            "rid": "ri.SiteOwner.resolutionSource",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resolvedTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ResolvedTimestamp",
+            "rid": "ri.SiteOwner.resolvedTimestamp",
             "status": {
               "type": "active"
             },
@@ -2258,54 +2625,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ashibaScaffoldingMatchingGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "ashibaScaffoldingMatchingGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.ashiba-scaffolding-matching-to-repository-anchor.ScaffoldingSite",
+          "objectTypeApiName": "ScaffoldingSite",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "ashibaScaffoldingMatchingDomainItems",
+          "cardinality": "MANY",
+          "displayName": "ashibaScaffoldingMatchingDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.ashiba-scaffolding-matching-to-canonical-parent.ScaffoldingSite",
+          "objectTypeApiName": "ScaffoldingSite",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiJpAshiba",
-    "description": "Ontology for construction-site scaffolding supply-demand matching, covering satellite detection, owner resolution, safety prediction, and Lean BMC version governance.",
+    "description": "Ontology for construction-site scaffolding supply-demand matching decision logic, actor task orchestration, and Lean BMC version governance.",
     "displayName": "Ashiba Scaffolding Supply-Demand Matching",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-jp-ashiba-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
