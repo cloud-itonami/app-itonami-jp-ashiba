@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-jp-ashiba under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objScaffoldingSite = defineObject({
   apiName: "ScaffoldingSite",
   displayName: "Scaffolding Site",
   pluralDisplayName: "Scaffolding Sites",
-  description: "A construction site requiring temporary scaffolding, detected via satellite imagery.",
+  description: "A construction site requiring temporary scaffolding, tracked via satellite detection and owner resolution.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -92,13 +136,17 @@ export const objScaffoldingSite = defineObject({
     entityId: str(),
     siteName: str(),
     prefectureCode: str(),
-    detectedBySatellite: bool(),
-    detectionTimestamp: ts(),
-    estimatedAreaSquareMeters: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    satelliteDetected: bool(),
+    detectionConfidence: dbl(),
+    lastDetectionTimestamp: ts(),
+    buildingPermitStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,7 +156,7 @@ export const objSiteOwner = defineObject({
   apiName: "SiteOwner",
   displayName: "Site Owner",
   pluralDisplayName: "Site Owners",
-  description: "The legal entity or individual responsible for the construction project at a site.",
+  description: "The legal owner or general contractor of a construction site, resolved via owner_resolver actor.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -116,37 +164,95 @@ export const objSiteOwner = defineObject({
     entityId: str(),
     ownerName: str(),
     corporateNumber: str(),
-    resolvedByRegistry: bool(),
     contactEmail: str(),
-    lastResolvedTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    resolutionSource: str(),
+    resolvedTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSafetyAssessment = defineObject({
-  apiName: "SafetyAssessment",
-  displayName: "Safety Assessment",
-  pluralDisplayName: "Safety Assessments",
-  description: "Predicted safety risk score and classification for a scaffolding installation plan.",
+export const objActorTask = defineObject({
+  apiName: "ActorTask",
+  displayName: "Actor Task",
+  pluralDisplayName: "Actor Tasks",
+  description: "A registered Zeebe worker task definition for one of the four decision actors (satellite detector, owner resolver, outbound emailer, safety predictor).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    riskScore: dbl(),
+    taskType: str(),
+    taskDefinitionId: str(),
+    workerRegistered: bool(),
+    registrationTimestamp: ts(),
+    runtimeWired: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objBmcVersion = defineObject({
+  apiName: "BmcVersion",
+  displayName: "BMC Version",
+  pluralDisplayName: "BMC Versions",
+  description: "A versioned Lean Business Model Canvas document used for scoring and promotion decisions.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    versionNumber: int(),
+    promotedTimestamp: ts(),
+    coverageScore: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSafetyPrediction = defineObject({
+  apiName: "SafetyPrediction",
+  displayName: "Safety Prediction",
+  pluralDisplayName: "Safety Predictions",
+  description: "A safety risk prediction generated by the safety_predictor actor for a specific site.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
     riskLevel: str(),
-    predictedByModel: bool(),
-    assessmentTimestamp: ts(),
-    requiresHumanReview: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    riskScore: dbl(),
+    predictionTimestamp: ts(),
+    modelVersion: str(),
+    requiresImmediateAction: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,69 +262,24 @@ export const objOutreachMessage = defineObject({
   apiName: "OutreachMessage",
   displayName: "Outreach Message",
   pluralDisplayName: "Outreach Messages",
-  description: "An outbound sales or notification email generated for a site owner.",
+  description: "An outbound sales or notification message dispatched to a site owner via the outbound_emailer actor.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    subjectLine: str(),
-    bodyPreview: str(),
-    sentViaResend: bool(),
-    generatedTimestamp: ts(),
-    deliveryStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objBmcVersion = defineObject({
-  apiName: "BmcVersion",
-  displayName: "Lean BMC Version",
-  pluralDisplayName: "Lean BMC Versions",
-  description: "A versioned Lean Business Model Canvas document used for scoring and governance.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    versionNumber: int(),
-    coverageScore: dbl(),
-    isCurrent: bool(),
-    createdTimestamp: ts(),
-    filePath: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objActorTaskRegistration = defineObject({
-  apiName: "ActorTaskRegistration",
-  displayName: "Actor Task Registration",
-  pluralDisplayName: "Actor Task Registrations",
-  description: "A data record describing a Zeebe worker task contract for one of the four actors.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    actorName: str(),
-    taskType: str(),
-    isRegistered: bool(),
-    registrationTimestamp: ts(),
-    workerId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    messageSubject: str(),
+    messageBody: str(),
+    dispatched: bool(),
+    dispatchTimestamp: ts(),
+    llmGenerated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -238,32 +299,32 @@ export const linkSiteHasOwner = defineLink({
   toMany: {
     object: objSiteOwner,
     metadata: {
-      apiName: "siteRecords",
-      displayName: "siteRecords",
-      pluralDisplayName: "siteRecords",
+      apiName: "ownedSites",
+      displayName: "ownedSites",
+      pluralDisplayName: "ownedSites",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSiteHasSafetyAssessment = defineLink({
-  apiName: "siteHasSafetyAssessment",
+export const linkSiteHasSafetyPrediction = defineLink({
+  apiName: "siteHasSafetyPrediction",
   one: {
     object: objScaffoldingSite,
     metadata: {
-      apiName: "safetyAssessments",
-      displayName: "safetyAssessments",
-      pluralDisplayName: "safetyAssessments",
+      apiName: "predictionRecords",
+      displayName: "predictionRecords",
+      pluralDisplayName: "predictionRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSafetyAssessment,
+    object: objSafetyPrediction,
     metadata: {
-      apiName: "siteRecord",
-      displayName: "siteRecord",
-      pluralDisplayName: "siteRecord",
+      apiName: "predictedSite",
+      displayName: "predictedSite",
+      pluralDisplayName: "predictedSite",
       visibility: "NORMAL",
     },
   },
@@ -275,81 +336,127 @@ export const linkOwnerReceivesOutreach = defineLink({
   one: {
     object: objSiteOwner,
     metadata: {
-      apiName: "outreachMessages",
-      displayName: "outreachMessages",
-      pluralDisplayName: "outreachMessages",
+      apiName: "outreachRecords",
+      displayName: "outreachRecords",
+      pluralDisplayName: "outreachRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objOutreachMessage,
     metadata: {
-      apiName: "ownerRecord",
-      displayName: "ownerRecord",
-      pluralDisplayName: "ownerRecord",
+      apiName: "recipientOwner",
+      displayName: "recipientOwner",
+      pluralDisplayName: "recipientOwner",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkBmcVersionCoversActor = defineLink({
-  apiName: "bmcVersionCoversActor",
+export const linkBmcVersionHasActorTask = defineLink({
+  apiName: "bmcVersionHasActorTask",
   one: {
     object: objBmcVersion,
     metadata: {
-      apiName: "actorRegistrations",
-      displayName: "actorRegistrations",
-      pluralDisplayName: "actorRegistrations",
+      apiName: "actorTaskRecords",
+      displayName: "actorTaskRecords",
+      pluralDisplayName: "actorTaskRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objActorTaskRegistration,
+    object: objActorTask,
     metadata: {
-      apiName: "bmcVersion",
-      displayName: "bmcVersion",
-      pluralDisplayName: "bmcVersion",
+      apiName: "governingBmcVersion",
+      displayName: "governingBmcVersion",
+      pluralDisplayName: "governingBmcVersion",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSafetyAssessmentInformsOutreach = defineLink({
-  apiName: "safetyAssessmentInformsOutreach",
+export const linkActorTaskMonitorsSite = defineLink({
+  apiName: "actorTaskMonitorsSite",
   one: {
-    object: objSafetyAssessment,
+    object: objActorTask,
     metadata: {
-      apiName: "informedOutreachMessages",
-      displayName: "informedOutreachMessages",
-      pluralDisplayName: "informedOutreachMessages",
+      apiName: "monitoredSites",
+      displayName: "monitoredSites",
+      pluralDisplayName: "monitoredSites",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objOutreachMessage,
+    object: objScaffoldingSite,
     metadata: {
-      apiName: "safetyAssessment",
-      displayName: "safetyAssessment",
-      pluralDisplayName: "safetyAssessment",
+      apiName: "monitoringTask",
+      displayName: "monitoringTask",
+      pluralDisplayName: "monitoringTask",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "ashibaScaffoldingMatchingToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "ashibaScaffoldingMatchingGovernedRecords",
+      displayName: "ashibaScaffoldingMatchingGovernedRecords",
+      pluralDisplayName: "ashibaScaffoldingMatchingGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objScaffoldingSite,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "ashibaScaffoldingMatchingToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "ashibaScaffoldingMatchingDomainItems",
+      displayName: "ashibaScaffoldingMatchingDomainItems",
+      pluralDisplayName: "ashibaScaffoldingMatchingDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objScaffoldingSite,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterSatelliteDetection = defineCreateObjectAction({
   objectType: objScaffoldingSite,
   apiName: "register-satellite-detection",
   displayName: "Register Satellite Detection",
-  description: "Record a new satellite-detected scaffolding need as a site entry.",
+  description: "Records a satellite detection result for a construction site, updating detection confidence and timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     siteName: reqStr(),
     prefectureCode: reqStr(),
-    detectedBySatellite: reqBool(),
+    satelliteDetected: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -362,13 +469,13 @@ export const actionResolveSiteOwner = defineCreateObjectAction({
   objectType: objSiteOwner,
   apiName: "resolve-site-owner",
   displayName: "Resolve Site Owner",
-  description: "Trigger owner resolution via legal registry lookup for a given site.",
+  description: "Triggers the owner_resolver actor logic to identify and link the legal owner of a construction site.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     ownerName: reqStr(),
     corporateNumber: reqStr(),
-    resolvedByRegistry: reqBool(),
+    contactEmail: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -378,35 +485,16 @@ export const actionResolveSiteOwner = defineCreateObjectAction({
 });
 
 export const actionGenerateSafetyPrediction = defineCreateObjectAction({
-  objectType: objSafetyAssessment,
+  objectType: objSafetyPrediction,
   apiName: "generate-safety-prediction",
   displayName: "Generate Safety Prediction",
-  description: "Run the safety predictor model to produce a risk assessment for a site.",
+  description: "Invokes the safety_predictor actor to produce a risk assessment for a given site.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    riskScore: reqDbl(),
     riskLevel: reqStr(),
-    predictedByModel: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionDispatchOutreachMessage = defineCreateObjectAction({
-  objectType: objOutreachMessage,
-  apiName: "dispatch-outreach-message",
-  displayName: "Dispatch Outreach Message",
-  description: "Generate and queue an outbound email to a site owner based on detection and safety data.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    subjectLine: reqStr(),
-    bodyPreview: reqStr(),
-    sentViaResend: reqBool(),
+    riskScore: reqDbl(),
+    predictionTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,13 +507,13 @@ export const actionPromoteBmcVersion = defineCreateObjectAction({
   objectType: objBmcVersion,
   apiName: "promote-bmc-version",
   displayName: "Promote BMC Version",
-  description: "Mark a new Lean BMC version as current and deprecate the previous one.",
+  description: "Promotes a Lean BMC version to active status after validation digest check passes.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     versionNumber: reqInt(),
+    promotedTimestamp: reqTs(),
     coverageScore: reqDbl(),
-    isCurrent: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -435,16 +523,35 @@ export const actionPromoteBmcVersion = defineCreateObjectAction({
 });
 
 export const actionRegisterActorTask = defineCreateObjectAction({
-  objectType: objActorTaskRegistration,
+  objectType: objActorTask,
   apiName: "register-actor-task",
   displayName: "Register Actor Task",
-  description: "Record a Zeebe worker task contract for one of the four decision actors.",
+  description: "Registers a new actor task definition in the Zeebe task registry for worker assignment.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    actorName: reqStr(),
     taskType: reqStr(),
-    isRegistered: reqBool(),
+    taskDefinitionId: reqStr(),
+    workerRegistered: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionDispatchOutreachMessage = defineCreateObjectAction({
+  objectType: objOutreachMessage,
+  apiName: "dispatch-outreach-message",
+  displayName: "Dispatch Outreach Message",
+  description: "Creates and dispatches an outreach email to a site owner via the outbound_emailer actor.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    messageSubject: reqStr(),
+    messageBody: reqStr(),
+    dispatched: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

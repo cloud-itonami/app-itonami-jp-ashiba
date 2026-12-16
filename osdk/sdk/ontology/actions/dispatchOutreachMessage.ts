@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace dispatchOutreachMessage {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bodyPreview: {
-      displayName: 'BodyPreview';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -23,11 +23,17 @@ export namespace dispatchOutreachMessage {
       nullable: false;
       type: 'timestamp';
     };
-    deliveryStatus: {
-      displayName: 'DeliveryStatus';
+    dispatched: {
+      displayName: 'Dispatched';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    dispatchTimestamp: {
+      displayName: 'DispatchTimestamp';
       multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'timestamp';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,28 +53,40 @@ export namespace dispatchOutreachMessage {
       nullable: false;
       type: 'string';
     };
-    generatedTimestamp: {
-      displayName: 'GeneratedTimestamp';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    sentViaResend: {
-      displayName: 'SentViaResend';
+    llmGenerated: {
+      displayName: 'LlmGenerated';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    subjectLine: {
-      displayName: 'SubjectLine';
+    messageBody: {
+      displayName: 'MessageBody';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    messageSubject: {
+      displayName: 'MessageSubject';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,14 +104,16 @@ export namespace dispatchOutreachMessage {
   };
 
   /**
-   * Generate and queue an outbound email to a site owner based on detection and safety data.
+   * Creates and dispatches an outreach email to a site owner via the outbound_emailer actor.
    */
   export interface Params {
-    readonly bodyPreview: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly deliveryStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly dispatched: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly dispatchTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +121,17 @@ export namespace dispatchOutreachMessage {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly generatedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly sentViaResend: ActionParam.PrimitiveType<'boolean'>;
+    readonly llmGenerated?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly subjectLine: ActionParam.PrimitiveType<'string'>;
+    readonly messageBody: ActionParam.PrimitiveType<'string'>;
+
+    readonly messageSubject: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace dispatchOutreachMessage {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Generate and queue an outbound email to a site owner based on detection and safety data.
+     * Creates and dispatches an outreach email to a site owner via the outbound_emailer actor.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: dispatchOutreachMessage.Params,
@@ -132,29 +156,32 @@ export namespace dispatchOutreachMessage {
 }
 
 /**
- * Generate and queue an outbound email to a site owner based on detection and safety data.
+ * Creates and dispatches an outreach email to a site owner via the outbound_emailer actor.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} bodyPreview
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [deliveryStatus]
+ * @param {ActionParam.PrimitiveType<"boolean">} dispatched
+ * @param {ActionParam.PrimitiveType<"timestamp">} [dispatchTimestamp]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [generatedTimestamp]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} sentViaResend
- * @param {ActionParam.PrimitiveType<"string">} subjectLine
+ * @param {ActionParam.PrimitiveType<"boolean">} [llmGenerated]
+ * @param {ActionParam.PrimitiveType<"string">} messageBody
+ * @param {ActionParam.PrimitiveType<"string">} messageSubject
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface dispatchOutreachMessage extends ActionDefinition<dispatchOutreachMessage.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'dispatchOutreachMessage';
-    description: 'Generate and queue an outbound email to a site owner based on detection and safety data.';
+    description: 'Creates and dispatches an outreach email to a site owner via the outbound_emailer actor.';
     displayName: 'Dispatch Outreach Message';
     modifiedEntities: {
       OutreachMessage: {

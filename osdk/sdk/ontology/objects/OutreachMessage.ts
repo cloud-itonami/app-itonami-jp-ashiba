@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SiteOwner } from './SiteOwner.js';
-import type { SafetyAssessment } from './SafetyAssessment.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +17,33 @@ import type {
 
 export namespace OutreachMessage {
   export type PropertyKeys =
-    | 'bodyPreview'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'deliveryStatus'
+    | 'dispatched'
+    | 'dispatchTimestamp'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'generatedTimestamp'
     | 'governanceStatus'
-    | 'sentViaResend'
-    | 'subjectLine'
+    | 'llmGenerated'
+    | 'messageBody'
+    | 'messageSubject'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly ownerRecord: $SingleLinkAccessor<SiteOwner>;
-    readonly safetyAssessment: $SingleLinkAccessor<SafetyAssessment>;
+    readonly recipientOwner: $SingleLinkAccessor<SiteOwner>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BodyPreview'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bodyPreview: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,9 +53,15 @@ export namespace OutreachMessage {
     /**
      *   property status: active
      *
-     *   display name: 'DeliveryStatus'
+     *   display name: 'Dispatched'
      */
-    readonly deliveryStatus: $PropType['string'] | undefined;
+    readonly dispatched: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DispatchTimestamp'
+     */
+    readonly dispatchTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +83,39 @@ export namespace OutreachMessage {
     /**
      *   property status: active
      *
-     *   display name: 'GeneratedTimestamp'
-     */
-    readonly generatedTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SentViaResend'
+     *   display name: 'LlmGenerated'
      */
-    readonly sentViaResend: $PropType['boolean'] | undefined;
+    readonly llmGenerated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubjectLine'
+     *   display name: 'MessageBody'
      */
-    readonly subjectLine: $PropType['string'] | undefined;
+    readonly messageBody: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MessageSubject'
+     */
+    readonly messageSubject: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface OutreachMessage extends $ObjectTypeDefinition {
     strictProps: OutreachMessage.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OutreachMessage';
-    description: 'An outbound sales or notification email generated for a site owner.';
+    description: 'An outbound sales or notification message dispatched to a site owner via the outbound_emailer actor.';
     displayName: 'Outreach Message';
     icon: {
       type: 'blueprint';
@@ -148,14 +167,13 @@ export interface OutreachMessage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ownerRecord: $ObjectMetadata.Link<SiteOwner, false>;
-      safetyAssessment: $ObjectMetadata.Link<SafetyAssessment, false>;
+      recipientOwner: $ObjectMetadata.Link<SiteOwner, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +182,9 @@ export interface OutreachMessage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BodyPreview'
+       *   display name: 'CanonicalTargetId'
        */
-      bodyPreview: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,9 +194,15 @@ export interface OutreachMessage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeliveryStatus'
+       *   display name: 'Dispatched'
        */
-      deliveryStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      dispatched: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DispatchTimestamp'
+       */
+      dispatchTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +224,39 @@ export interface OutreachMessage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GeneratedTimestamp'
-       */
-      generatedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SentViaResend'
+       *   display name: 'LlmGenerated'
        */
-      sentViaResend: $PropertyDef<'boolean', 'nullable', 'single'>;
+      llmGenerated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubjectLine'
+       *   display name: 'MessageBody'
        */
-      subjectLine: $PropertyDef<'string', 'nullable', 'single'>;
+      messageBody: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MessageSubject'
+       */
+      messageSubject: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

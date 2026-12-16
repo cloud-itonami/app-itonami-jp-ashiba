@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace resolveSiteOwner {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     contactEmail: {
       displayName: 'ContactEmail';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     corporateNumber: {
@@ -53,11 +59,11 @@ export namespace resolveSiteOwner {
       nullable: false;
       type: 'string';
     };
-    lastResolvedTimestamp: {
-      displayName: 'LastResolvedTimestamp';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     ownerName: {
       displayName: 'OwnerName';
@@ -65,11 +71,23 @@ export namespace resolveSiteOwner {
       nullable: false;
       type: 'string';
     };
-    resolvedByRegistry: {
-      displayName: 'ResolvedByRegistry';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'string';
+    };
+    resolutionSource: {
+      displayName: 'ResolutionSource';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    resolvedTimestamp: {
+      displayName: 'ResolvedTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +104,12 @@ export namespace resolveSiteOwner {
   };
 
   /**
-   * Trigger owner resolution via legal registry lookup for a given site.
+   * Triggers the owner_resolver actor logic to identify and link the legal owner of a construction site.
    */
   export interface Params {
-    readonly contactEmail?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly contactEmail: ActionParam.PrimitiveType<'string'>;
 
     readonly corporateNumber: ActionParam.PrimitiveType<'string'>;
 
@@ -103,11 +123,15 @@ export namespace resolveSiteOwner {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastResolvedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly ownerName: ActionParam.PrimitiveType<'string'>;
 
-    readonly resolvedByRegistry: ActionParam.PrimitiveType<'boolean'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly resolutionSource?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly resolvedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace resolveSiteOwner {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger owner resolution via legal registry lookup for a given site.
+     * Triggers the owner_resolver actor logic to identify and link the legal owner of a construction site.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: resolveSiteOwner.Params,
@@ -132,29 +156,32 @@ export namespace resolveSiteOwner {
 }
 
 /**
- * Trigger owner resolution via legal registry lookup for a given site.
+ * Triggers the owner_resolver actor logic to identify and link the legal owner of a construction site.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [contactEmail]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} contactEmail
  * @param {ActionParam.PrimitiveType<"string">} corporateNumber
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastResolvedTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} ownerName
- * @param {ActionParam.PrimitiveType<"boolean">} resolvedByRegistry
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [resolutionSource]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [resolvedTimestamp]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface resolveSiteOwner extends ActionDefinition<resolveSiteOwner.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'resolveSiteOwner';
-    description: 'Trigger owner resolution via legal registry lookup for a given site.';
+    description: 'Triggers the owner_resolver actor logic to identify and link the legal owner of a construction site.';
     displayName: 'Resolve Site Owner';
     modifiedEntities: {
       SiteOwner: {

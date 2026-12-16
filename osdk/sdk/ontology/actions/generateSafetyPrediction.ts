@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateSafetyPrediction {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    assessmentTimestamp: {
-      displayName: 'AssessmentTimestamp';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,14 +47,32 @@ export namespace generateSafetyPrediction {
       nullable: false;
       type: 'string';
     };
-    predictedByModel: {
-      displayName: 'PredictedByModel';
+    modelVersion: {
+      displayName: 'ModelVersion';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    predictionTimestamp: {
+      displayName: 'PredictionTimestamp';
       multiplicity: false;
       nullable: false;
-      type: 'boolean';
+      type: 'timestamp';
     };
-    requiresHumanReview: {
-      displayName: 'RequiresHumanReview';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    requiresImmediateAction: {
+      displayName: 'RequiresImmediateAction';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -86,10 +104,10 @@ export namespace generateSafetyPrediction {
   };
 
   /**
-   * Run the safety predictor model to produce a risk assessment for a site.
+   * Invokes the safety_predictor actor to produce a risk assessment for a given site.
    */
   export interface Params {
-    readonly assessmentTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,9 +119,15 @@ export namespace generateSafetyPrediction {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly predictedByModel: ActionParam.PrimitiveType<'boolean'>;
+    readonly modelVersion?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly requiresHumanReview?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly predictionTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly requiresImmediateAction?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly riskLevel: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +141,7 @@ export namespace generateSafetyPrediction {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Run the safety predictor model to produce a risk assessment for a site.
+     * Invokes the safety_predictor actor to produce a risk assessment for a given site.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateSafetyPrediction.Params,
@@ -132,20 +156,23 @@ export namespace generateSafetyPrediction {
 }
 
 /**
- * Run the safety predictor model to produce a risk assessment for a site.
+ * Invokes the safety_predictor actor to produce a risk assessment for a given site.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [assessmentTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} predictedByModel
- * @param {ActionParam.PrimitiveType<"boolean">} [requiresHumanReview]
+ * @param {ActionParam.PrimitiveType<"string">} [modelVersion]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} predictionTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [requiresImmediateAction]
  * @param {ActionParam.PrimitiveType<"string">} riskLevel
  * @param {ActionParam.PrimitiveType<"double">} riskScore
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -154,10 +181,10 @@ export namespace generateSafetyPrediction {
 export interface generateSafetyPrediction extends ActionDefinition<generateSafetyPrediction.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateSafetyPrediction';
-    description: 'Run the safety predictor model to produce a risk assessment for a site.';
+    description: 'Invokes the safety_predictor actor to produce a risk assessment for a given site.';
     displayName: 'Generate Safety Prediction';
     modifiedEntities: {
-      SafetyAssessment: {
+      SafetyPrediction: {
         created: true;
         modified: false;
       };

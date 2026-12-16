@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ActorTaskRegistration } from './ActorTaskRegistration.js';
+import type { ActorTask } from './ActorTask.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,31 @@ import type {
 
 export namespace BmcVersion {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'coverageScore'
     | 'createdAt'
-    | 'createdTimestamp'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'filePath'
     | 'governanceStatus'
-    | 'isCurrent'
+    | 'ontologyVerificationState'
+    | 'promotedTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'versionNumber';
 
   export interface Links {
-    readonly actorRegistrations: ActorTaskRegistration.ObjectSet;
+    readonly actorTaskRecords: ActorTask.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,12 +54,6 @@ export namespace BmcVersion {
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CreatedTimestamp'
-     */
-    readonly createdTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +75,27 @@ export namespace BmcVersion {
     /**
      *   property status: active
      *
-     *   display name: 'FilePath'
-     */
-    readonly filePath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsCurrent'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isCurrent: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PromotedTimestamp'
+     */
+    readonly promotedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +144,8 @@ export interface BmcVersion extends $ObjectTypeDefinition {
     strictProps: BmcVersion.StrictProps;
     requiredProps: 'entityId';
     apiName: 'BmcVersion';
-    description: 'A versioned Lean Business Model Canvas document used for scoring and governance.';
-    displayName: 'Lean BMC Version';
+    description: 'A versioned Lean Business Model Canvas document used for scoring and promotion decisions.';
+    displayName: 'BMC Version';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +153,24 @@ export interface BmcVersion extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      actorRegistrations: $ObjectMetadata.Link<ActorTaskRegistration, true>;
+      actorTaskRecords: $ObjectMetadata.Link<ActorTask, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,12 +183,6 @@ export interface BmcVersion extends $ObjectTypeDefinition {
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CreatedTimestamp'
-       */
-      createdTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,21 +204,27 @@ export interface BmcVersion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FilePath'
-       */
-      filePath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsCurrent'
+       *   display name: 'OntologyVerificationState'
        */
-      isCurrent: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PromotedTimestamp'
+       */
+      promotedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

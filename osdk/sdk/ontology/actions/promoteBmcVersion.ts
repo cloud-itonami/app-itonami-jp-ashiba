@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteBmcVersion {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     coverageScore: {
       displayName: 'CoverageScore';
       multiplicity: false;
@@ -21,12 +27,6 @@ export namespace promoteBmcVersion {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
-    };
-    createdTimestamp: {
-      displayName: 'CreatedTimestamp';
-      multiplicity: false;
-      nullable: true;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -47,23 +47,29 @@ export namespace promoteBmcVersion {
       nullable: false;
       type: 'string';
     };
-    filePath: {
-      displayName: 'FilePath';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isCurrent: {
-      displayName: 'IsCurrent';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    promotedTimestamp: {
+      displayName: 'PromotedTimestamp';
       multiplicity: false;
       nullable: false;
-      type: 'boolean';
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +92,14 @@ export namespace promoteBmcVersion {
   };
 
   /**
-   * Mark a new Lean BMC version as current and deprecate the previous one.
+   * Promotes a Lean BMC version to active status after validation digest check passes.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly coverageScore: ActionParam.PrimitiveType<'double'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly createdTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,11 +107,13 @@ export namespace promoteBmcVersion {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly filePath?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCurrent: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly promotedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace promoteBmcVersion {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a new Lean BMC version as current and deprecate the previous one.
+     * Promotes a Lean BMC version to active status after validation digest check passes.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteBmcVersion.Params,
@@ -132,21 +140,22 @@ export namespace promoteBmcVersion {
 }
 
 /**
- * Mark a new Lean BMC version as current and deprecate the previous one.
+ * Promotes a Lean BMC version to active status after validation digest check passes.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"double">} coverageScore
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [createdTimestamp]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} [filePath]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isCurrent
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} promotedTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"integer">} versionNumber
@@ -154,7 +163,7 @@ export namespace promoteBmcVersion {
 export interface promoteBmcVersion extends ActionDefinition<promoteBmcVersion.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteBmcVersion';
-    description: 'Mark a new Lean BMC version as current and deprecate the previous one.';
+    description: 'Promotes a Lean BMC version to active status after validation digest check passes.';
     displayName: 'Promote BMC Version';
     modifiedEntities: {
       BmcVersion: {
